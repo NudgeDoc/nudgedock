@@ -162,5 +162,36 @@ grant select, insert, update on table public.businesses to authenticated;
 grant select on table public.business_members to authenticated;
 grant select, insert, update, delete on table public.quotes to authenticated;
 
+
+-- Create a business using the authenticated JWT identity, without relying on
+-- a browser-supplied created_by value. The function explicitly rejects anon calls.
+create or replace function public.create_business_for_current_user(business_name text)
+returns table (id uuid, name text)
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  current_user_id uuid := auth.uid();
+begin
+  if current_user_id is null then
+    raise exception 'A valid signed-in user session is required';
+  end if;
+
+  if business_name is null or char_length(trim(business_name)) < 1
+     or char_length(trim(business_name)) > 120 then
+    raise exception 'Business name must be between 1 and 120 characters';
+  end if;
+
+  return query
+    insert into public.businesses (name, created_by)
+    values (trim(business_name), current_user_id)
+    returning businesses.id, businesses.name;
+end;
+$;
+
+revoke all on function public.create_business_for_current_user(text) from public;
+grant execute on function public.create_business_for_current_user(text) to authenticated;
+
 -- No anon/public policies are created. Test with two unrelated accounts
 -- before any real customer information is entered.
