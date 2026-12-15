@@ -102,7 +102,7 @@ function render(){
   const actions=document.createElement('div');actions.className='actions';
   function action(label,cls,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.addEventListener('click',event=>{event.preventDefault();fn(event)});actions.append(b)}
   action('Create message','secondary',()=>makeMessage(q));
-  if(q.status!=='won')action('Mark followed up','secondary',()=>changeStatus(q,'followed_up'));
+  if(q.status==='open')action('Mark followed up','secondary',()=>changeStatus(q,'followed_up'));
   if(q.status!=='won')action('Mark won','',()=>changeStatus(q,'won'));
   action('Delete','danger',()=>deleteQuote(q));div.append(actions);$('quotes').append(div);
  });
