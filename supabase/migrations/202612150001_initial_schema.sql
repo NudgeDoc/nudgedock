@@ -153,5 +153,14 @@ create policy "business owners and admins can delete quotes"
 on public.quotes for delete to authenticated
 using (public.has_business_role(business_id, array['owner', 'admin']));
 
+-- Explicit SQL privileges are separate from RLS policies.
+revoke all on table public.businesses from anon;
+revoke all on table public.business_members from anon;
+revoke all on table public.quotes from anon;
+
+grant select, insert, update on table public.businesses to authenticated;
+grant select on table public.business_members to authenticated;
+grant select, insert, update, delete on table public.quotes to authenticated;
+
 -- No anon/public policies are created. Test with two unrelated accounts
 -- before any real customer information is entered.
