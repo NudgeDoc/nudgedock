@@ -87,14 +87,14 @@ async function startSession(session){
 function render(){
  const open=quotes.filter(q=>q.status==='open'||q.status==='followed_up');
  $('count').textContent=open.length;$('value').textContent=money(open.reduce((s,q)=>s+q.amount,0));
- $('due').textContent=open.filter(q=>q.date&&q.date<=today()).length;$('won').textContent=quotes.filter(q=>q.status==='won').length;
+ $('due').textContent=quotes.filter(q=>q.status==='open'&&q.date&&q.date<=today()).length;$('won').textContent=quotes.filter(q=>q.status==='won').length;
  const term=$('search').value.toLowerCase(),filter=$('filter').value;
  let list=quotes.filter(q=>(q.customer+' '+q.job).toLowerCase().includes(term));
- if(filter==='open')list=list.filter(q=>q.status==='open');if(filter==='followed_up')list=list.filter(q=>q.status==='followed_up');if(filter==='won')list=list.filter(q=>q.status==='won');if(filter==='due')list=list.filter(q=>(q.status==='open'||q.status==='followed_up')&&q.date<=today());
+ if(filter==='open')list=list.filter(q=>q.status==='open');if(filter==='followed_up')list=list.filter(q=>q.status==='followed_up');if(filter==='won')list=list.filter(q=>q.status==='won');if(filter==='due')list=list.filter(q=>q.status==='open'&&q.date<=today());
  $('quotes').innerHTML='';
  if(!list.length){$('quotes').innerHTML='<div class="empty">No quotes found. Add your first customer quote above.</div>';return}
  list.forEach(q=>{
-  const overdue=q.date<=today()&&(q.status==='open'||q.status==='followed_up'),status=q.status==='won'?'Won':q.status==='followed_up'?'Followed up':'Outstanding';
+  const overdue=q.status==='open'&&q.date<=today(),status=q.status==='won'?'Won':q.status==='followed_up'?'Followed up':'Outstanding';
   const div=document.createElement('div');div.className='quote';const head=document.createElement('div');head.className='quotehead';const info=document.createElement('div');
   const name=document.createElement('strong');name.textContent=q.customer;const job=document.createElement('div');job.className='meta';job.textContent=q.job;
   const date=document.createElement('div');date.className='meta';date.textContent='Follow-up: '+(q.date?new Date(q.date+'T00:00:00').toLocaleDateString('en-GB'):'Not set');info.append(name,job,date);
