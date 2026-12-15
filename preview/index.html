@@ -94,7 +94,8 @@ function render(){
  const term=$('search').value.toLowerCase(),filter=$('filter').value;
  let list=quotes.filter(q=>(q.customer+' '+q.job).toLowerCase().includes(term));
  if(filter==='open')list=list.filter(q=>q.status==='open');if(filter==='followed_up')list=list.filter(q=>q.status==='followed_up');if(filter==='won')list=list.filter(q=>q.status==='won');if(filter==='due')list=list.filter(q=>q.status==='open'&&q.date<=today());
- renderWon();\n $('quotes').innerHTML='';
+ renderWon();
+ $('quotes').innerHTML='';
  if(!list.length){$('quotes').innerHTML='<div class="empty">No quotes found. Add your first customer quote above.</div>';return}
  list.forEach(q=>{
   const overdue=q.status==='open'&&q.date<=today(),status=q.status==='won'?'Won':q.status==='followed_up'?'Followed up':'Outstanding';
