@@ -63,8 +63,10 @@ async function ensureBusiness(user){
  if(error)throw error;
  if(memberships&&memberships.length){businessId=memberships[0].business_id;$('welcome').textContent=memberships[0].businesses?.name||'Your business';return}
  const name=(user.user_metadata?.business_name||user.email?.split('@')[0]||'My business').slice(0,120);
- const {data:business,error:createError}=await client.from('businesses').insert({name,created_by:user.id}).select('id,name').single();
+ const {data:businessRows,error:createError}=await client.rpc('create_business_for_current_user',{business_name:name});
  if(createError)throw createError;
+ const business=Array.isArray(businessRows)?businessRows[0]:businessRows;
+ if(!business?.id)throw new Error('Business creation returned no business record.');
  businessId=business.id;$('welcome').textContent=business.name;
 }
 async function loadQuotes(){
