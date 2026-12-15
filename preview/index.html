@@ -187,6 +187,14 @@ $('signup').onclick=async()=>{const email=$('email').value.trim(),password=$('pa
 $('signin').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||!password){notice('Enter your email and password.',true);return}busy(true);try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await startSession(data.session)}catch(e){notice(e.message,true)}finally{busy(false)}};
 $('signout').onclick=async()=>{await client.auth.signOut();quotes=[];businessId=null;showApp(false)};
 $('quoteform').onsubmit=async e=>{e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<0||amount>90000000000000){alert('Enter a valid quote amount.');return}busy(true);try{const {error}=await client.from('quotes').insert({business_id:businessId,customer_name:$('customer').value.trim(),job_description:$('job').value.trim(),amount_pence:Math.round(amount*100),follow_up_on:$('date').value||null,created_by:(await client.auth.getUser()).data.user.id});if(error)throw error;e.target.reset();
+
+
+$('date').value=today();await loadQuotes()}catch(err){alert('Could not save quote: '+err.message)}finally{busy(false)}};
+$('search').oninput=render;$('filter').onchange=render;
+function makeMessage(q){$('message').value='Hi '+q.customer+',\n\nI hope you’re well. I just wanted to follow up on the quote for '+q.job+' ('+money(q.amount)+').\n\nHave you had a chance to review it? Please let me know if you have any questions or need any further information.\n\nBest wishes';$('messagebox').style.display='block';$('messagebox').scrollIntoView({behavior:'smooth'})}
+$('closemessage').onclick=()=>$('messagebox').style.display='none';
+$('copymessage').onclick=async()=>{try{await navigator.clipboard.writeText($('message').value);alert('Message copied.')}catch(e){$('message').select();alert('Please copy the selected message.')}};
+$('date').value=today();
 async function runIsolationCheck(){
  const out=$('securityresult'),btn=$('runsecuritycheck');
  btn.disabled=true;out.textContent='Checking access…';
@@ -206,13 +214,6 @@ async function runIsolationCheck(){
  finally{btn.disabled=false}
 }
 $('runsecuritycheck').onclick=runIsolationCheck;
-
-$('date').value=today();await loadQuotes()}catch(err){alert('Could not save quote: '+err.message)}finally{busy(false)}};
-$('search').oninput=render;$('filter').onchange=render;
-function makeMessage(q){$('message').value='Hi '+q.customer+',\n\nI hope you’re well. I just wanted to follow up on the quote for '+q.job+' ('+money(q.amount)+').\n\nHave you had a chance to review it? Please let me know if you have any questions or need any further information.\n\nBest wishes';$('messagebox').style.display='block';$('messagebox').scrollIntoView({behavior:'smooth'})}
-$('closemessage').onclick=()=>$('messagebox').style.display='none';
-$('copymessage').onclick=async()=>{try{await navigator.clipboard.writeText($('message').value);alert('Message copied.')}catch(e){$('message').select();alert('Please copy the selected message.')}};
-$('date').value=today();
 client.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>startSession(session),0);else showApp(false)});
 client.auth.getSession().then(({data})=>startSession(data.session));
 </script>
