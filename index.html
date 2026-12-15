@@ -35,7 +35,7 @@
 <label>Type of work</label><input id="job" maxlength="500" required placeholder="e.g. Bathroom renovation">
 <div class="formgrid"><div><label>Quote amount (£)</label><input id="amount" type="number" min="0" step="0.01" placeholder="2500" required></div><div><label>Follow-up date</label><input id="date" type="date" required></div></div><br><button id="savequote" type="submit">+ Save customer quote</button>
 </form></div>
-<div class="panel"><h2>Your quotes</h2><input id="search" placeholder="Search customers or jobs..." style="margin-bottom:12px"><select id="filter"><option value="all">All quotes</option><option value="open">Outstanding</option><option value="due">Follow-ups due</option><option value="won">Won</option><option value="followed">Followed up</option></select><div id="quotes"><div class="empty">Loading quotes…</div></div></div>
+<div class="panel"><h2>Your quotes</h2><input id="search" placeholder="Search customers or jobs..." style="margin-bottom:12px"><select id="filter"><option value="all">All quotes</option><option value="open">Outstanding</option><option value="due">Follow-ups due</option><option value="won">Won</option><option value="followed_up">Followed up</option></select><div id="quotes"><div class="empty">Loading quotes…</div></div></div>
 <div class="panel" id="messagebox"><h2>Follow-up message</h2><p class="meta">Review and personalise this message before sending it to your customer.</p><textarea id="message"></textarea><div class="actions"><button id="copymessage">Copy message</button><button id="closemessage" class="secondary">Close</button></div></div>
 </section>
 <div id="busy" class="notice hidden">Connecting to NudgeDock…</div>
@@ -77,16 +77,16 @@ async function startSession(session){
  return sessionTask;
 }
 function render(){
- const open=quotes.filter(q=>q.status==='open'||q.status==='followed');
+ const open=quotes.filter(q=>q.status==='open'||q.status==='followed_up');
  $('count').textContent=open.length;$('value').textContent=money(open.reduce((s,q)=>s+q.amount,0));
  $('due').textContent=open.filter(q=>q.date&&q.date<=today()).length;$('won').textContent=quotes.filter(q=>q.status==='won').length;
  const term=$('search').value.toLowerCase(),filter=$('filter').value;
  let list=quotes.filter(q=>(q.customer+' '+q.job).toLowerCase().includes(term));
- if(filter==='open')list=list.filter(q=>q.status==='open');if(filter==='followed')list=list.filter(q=>q.status==='followed');if(filter==='won')list=list.filter(q=>q.status==='won');if(filter==='due')list=list.filter(q=>(q.status==='open'||q.status==='followed')&&q.date<=today());
+ if(filter==='open')list=list.filter(q=>q.status==='open');if(filter==='followed_up')list=list.filter(q=>q.status==='followed_up');if(filter==='won')list=list.filter(q=>q.status==='won');if(filter==='due')list=list.filter(q=>(q.status==='open'||q.status==='followed_up')&&q.date<=today());
  $('quotes').innerHTML='';
  if(!list.length){$('quotes').innerHTML='<div class="empty">No quotes found. Add your first customer quote above.</div>';return}
  list.forEach(q=>{
-  const overdue=q.date<=today()&&(q.status==='open'||q.status==='followed'),status=q.status==='won'?'Won':q.status==='followed'?'Followed up':'Outstanding';
+  const overdue=q.date<=today()&&(q.status==='open'||q.status==='followed_up'),status=q.status==='won'?'Won':q.status==='followed_up'?'Followed up':'Outstanding';
   const div=document.createElement('div');div.className='quote';const head=document.createElement('div');head.className='quotehead';const info=document.createElement('div');
   const name=document.createElement('strong');name.textContent=q.customer;const job=document.createElement('div');job.className='meta';job.textContent=q.job;
   const date=document.createElement('div');date.className='meta';date.textContent='Follow-up: '+(q.date?new Date(q.date+'T00:00:00').toLocaleDateString('en-GB'):'Not set');info.append(name,job,date);
@@ -94,7 +94,7 @@ function render(){
   const actions=document.createElement('div');actions.className='actions';
   function action(label,cls,fn){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;actions.append(b)}
   action('Create message','secondary',()=>makeMessage(q));
-  if(q.status!=='won')action('Mark followed up','secondary',()=>changeStatus(q,'followed'));
+  if(q.status!=='won')action('Mark followed up','secondary',()=>changeStatus(q,'followed_up'));
   if(q.status!=='won')action('Mark won','',()=>changeStatus(q,'won'));
   action('Delete','danger',()=>deleteQuote(q));div.append(actions);$('quotes').append(div);
  });
