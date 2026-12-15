@@ -37,7 +37,8 @@
 <div class="formgrid"><div><label>Quote amount (£)</label><input id="amount" type="number" min="0" step="0.01" placeholder="2500" required></div><div><label>Follow-up date</label><input id="date" type="date" required></div></div><br><button id="savequote" type="submit">+ Save customer quote</button>
 </form></div>
 <div class="panel"><h2>Your quotes</h2><input id="search" placeholder="Search customers or jobs..." style="margin-bottom:12px"><select id="filter"><option value="all">All quotes</option><option value="open">Outstanding</option><option value="due">Follow-ups due</option><option value="won">Won</option><option value="followed_up">Followed up</option></select><div id="quotes"><div class="empty">Loading quotes…</div></div></div>
-<div class="panel" id="wonpanel"><h2>Won work &amp; profit</h2><p class="meta">Track what each successful job costs and see the estimated profit.</p><div class="profitgrid"><div class="profitstat"><span>Total won work</span><strong id="wonvalue">£0.00</strong></div><div class="profitstat"><span>Total recorded costs</span><strong id="costvalue">£0.00</strong></div><div class="profitstat"><span>Estimated profit</span><strong id="profitvalue">£0.00</strong></div></div><div id="wonjobs"><div class="empty">Won jobs will appear here.</div></div></div>\n<div class="panel" id="messagebox"><h2>Follow-up message</h2><p class="meta">Review and personalise this message before sending it to your customer.</p><textarea id="message"></textarea><div class="actions"><button id="copymessage">Copy message</button><button id="closemessage" class="secondary">Close</button></div></div>
+<div class="panel" id="wonpanel"><h2>Won work &amp; profit</h2><p class="meta">Track what each successful job costs and see the estimated profit.</p><div class="profitgrid"><div class="profitstat"><span>Total won work</span><strong id="wonvalue">£0.00</strong></div><div class="profitstat"><span>Total recorded costs</span><strong id="costvalue">£0.00</strong></div><div class="profitstat"><span>Estimated profit</span><strong id="profitvalue">£0.00</strong></div></div><div id="wonjobs"><div class="empty">Won jobs will appear here.</div></div></div>\n<div class="panel" id="securitytest"><h2>Temporary security check</h2><p class="meta">Read-only check using this signed-in account. Only counts are displayed.</p><button id="runsecuritycheck" class="secondary" type="button">Run data isolation check</button><div id="securityresult" class="meta" style="margin-top:12px" aria-live="polite"></div></div>
+<div class="panel" id="messagebox"><h2>Follow-up message</h2><p class="meta">Review and personalise this message before sending it to your customer.</p><textarea id="message"></textarea><div class="actions"><button id="copymessage">Copy message</button><button id="closemessage" class="secondary">Close</button></div></div>
 </section>
 <div id="busy" class="notice hidden">Connecting to NudgeDock…</div>
 </main>
@@ -185,7 +186,28 @@ async function deleteQuote(q){if(!confirm('Delete this quote?'))return;busy(true
 $('signup').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8){notice('Enter a valid email and a password of at least 8 characters.',true);return}busy(true);try{const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw error;if(data.session)await startSession(data.session);else notice('Account created. Check your email for a confirmation link, then return here and sign in.')}catch(e){notice(e.message,true)}finally{busy(false)}};
 $('signin').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||!password){notice('Enter your email and password.',true);return}busy(true);try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await startSession(data.session)}catch(e){notice(e.message,true)}finally{busy(false)}};
 $('signout').onclick=async()=>{await client.auth.signOut();quotes=[];businessId=null;showApp(false)};
-$('quoteform').onsubmit=async e=>{e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<0||amount>90000000000000){alert('Enter a valid quote amount.');return}busy(true);try{const {error}=await client.from('quotes').insert({business_id:businessId,customer_name:$('customer').value.trim(),job_description:$('job').value.trim(),amount_pence:Math.round(amount*100),follow_up_on:$('date').value||null,created_by:(await client.auth.getUser()).data.user.id});if(error)throw error;e.target.reset();$('date').value=today();await loadQuotes()}catch(err){alert('Could not save quote: '+err.message)}finally{busy(false)}};
+$('quoteform').onsubmit=async e=>{e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<0||amount>90000000000000){alert('Enter a valid quote amount.');return}busy(true);try{const {error}=await client.from('quotes').insert({business_id:businessId,customer_name:$('customer').value.trim(),job_description:$('job').value.trim(),amount_pence:Math.round(amount*100),follow_up_on:$('date').value||null,created_by:(await client.auth.getUser()).data.user.id});if(error)throw error;e.target.reset();
+async function runIsolationCheck(){
+ const out=$('securityresult'),btn=$('runsecuritycheck');
+ btn.disabled=true;out.textContent='Checking access…';
+ try{
+  const [b,q,e]=await Promise.all([
+   client.from('businesses').select('id'),
+   client.from('quotes').select('id,business_id'),
+   client.from('quote_expenses').select('id,business_id')
+  ]);
+  const err=b.error||q.error||e.error;if(err)throw err;
+  const businessIds=new Set((b.data||[]).map(x=>x.id));
+  const quoteBusinessIds=new Set((q.data||[]).map(x=>x.business_id));
+  const expenseBusinessIds=new Set((e.data||[]).map(x=>x.business_id));
+  const allIds=new Set([...businessIds,...quoteBusinessIds,...expenseBusinessIds]);
+  out.textContent='Visible businesses: '+(b.data||[]).length+' · Quotes: '+(q.data||[]).length+' · Job costs: '+(e.data||[]).length+' · Distinct business IDs: '+allIds.size+'. This is the data Supabase returned to this signed-in account under its RLS policies.';
+ }catch(err){out.textContent='Check failed: '+err.message}
+ finally{btn.disabled=false}
+}
+$('runsecuritycheck').onclick=runIsolationCheck;
+
+$('date').value=today();await loadQuotes()}catch(err){alert('Could not save quote: '+err.message)}finally{busy(false)}};
 $('search').oninput=render;$('filter').onchange=render;
 function makeMessage(q){$('message').value='Hi '+q.customer+',\n\nI hope you’re well. I just wanted to follow up on the quote for '+q.job+' ('+money(q.amount)+').\n\nHave you had a chance to review it? Please let me know if you have any questions or need any further information.\n\nBest wishes';$('messagebox').style.display='block';$('messagebox').scrollIntoView({behavior:'smooth'})}
 $('closemessage').onclick=()=>$('messagebox').style.display='none';
