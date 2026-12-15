@@ -1,53 +1,29 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NudgeDock | Quote Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f6fa;color:#172438;font-family:Arial,sans-serif}
-header{background:#101d32;color:white;padding:22px 18px}
-.logo{font-size:25px;font-weight:800;color:#54d9c1}
-header p{margin:5px 0 0;color:#bdcbdc;font-size:13px}
-main{max-width:850px;margin:auto;padding:20px 15px}
-h2{font-size:21px;margin:10px 0 16px}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
-.stat,.panel{background:white;padding:17px;border-radius:13px;border:1px solid #e3e9f0}
-.stat span{font-size:12px;color:#718096}
-.stat strong{display:block;font-size:25px;margin-top:7px}
-.stat small{color:#718096}
-.panel{margin-top:17px}
-button{border:0;border-radius:8px;padding:12px 15px;background:#167e70;color:white;font-weight:bold;font-size:14px;cursor:pointer}
-button.secondary{background:#e8f1f2;color:#176c62}
-button.danger{background:#fff0ef;color:#ad3939}
-input,select,textarea{width:100%;padding:12px;border:1px solid #d7e0e9;border-radius:8px;font-size:15px;background:white;color:#172438}
-label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.quote{border:1px solid #e1e8ef;padding:14px;border-radius:11px;margin-top:11px;background:#fff}
-.quotehead{display:flex;justify-content:space-between;gap:10px}
-.quote strong{font-size:16px}
-.meta{font-size:12px;color:#718096;margin-top:5px}
-.amount{font-weight:bold;color:#176c62}
-.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#e8f1f2;color:#176c62;white-space:nowrap;height:max-content}
-.pill.overdue{background:#fff0ef;color:#b63b36}
-.pill.won{background:#e5f5e9;color:#247b42}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.actions button{padding:9px 11px;font-size:12px}
-.empty{text-align:center;color:#7b8999;padding:25px 5px}
-#messagebox{display:none;margin-top:14px}
-textarea{min-height:130px;line-height:1.5}
-footer{text-align:center;padding:30px;color:#8290a0;font-size:12px}
-@media(max-width:420px){.formgrid{grid-template-columns:1fr}.quotehead{flex-wrap:wrap}}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172438;font-family:Arial,sans-serif}header{background:#101d32;color:white;padding:22px 18px}.logo{font-size:25px;font-weight:800;color:#54d9c1}header p{margin:5px 0 0;color:#bdcbdc;font-size:13px}main{max-width:850px;margin:auto;padding:20px 15px}h2{font-size:21px;margin:10px 0 16px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.stat,.panel{background:white;padding:17px;border-radius:13px;border:1px solid #e3e9f0}.stat span{font-size:12px;color:#718096}.stat strong{display:block;font-size:25px;margin-top:7px}.stat small{color:#718096}.panel{margin-top:17px}button{border:0;border-radius:8px;padding:12px 15px;background:#167e70;color:white;font-weight:bold;font-size:14px;cursor:pointer}button.secondary{background:#e8f1f2;color:#176c62}button.danger{background:#fff0ef;color:#ad3939}button:disabled{opacity:.55;cursor:wait}input,select,textarea{width:100%;padding:12px;border:1px solid #d7e0e9;border-radius:8px;font-size:15px;background:white;color:#172438}label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quote{border:1px solid #e1e8ef;padding:14px;border-radius:11px;margin-top:11px;background:#fff}.quotehead{display:flex;justify-content:space-between;gap:10px}.quote strong{font-size:16px}.meta{font-size:12px;color:#718096;margin-top:5px}.amount{font-weight:bold;color:#176c62}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#e8f1f2;color:#176c62;white-space:nowrap;height:max-content}.pill.overdue{background:#fff0ef;color:#b63b36}.pill.won{background:#e5f5e9;color:#247b42}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions button{padding:9px 11px;font-size:12px}.empty{text-align:center;color:#7b8999;padding:25px 5px}#messagebox{display:none;margin-top:14px}textarea{min-height:130px;line-height:1.5}footer{text-align:center;padding:30px;color:#8290a0;font-size:12px}.notice{padding:12px;border-radius:9px;background:#fff8df;color:#705719;margin:12px 0;font-size:13px}.error{color:#a83232}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}.topline button{white-space:nowrap}@media(max-width:420px){.formgrid{grid-template-columns:1fr}.quotehead{flex-wrap:wrap}.topline{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">NudgeDock.</div>
-<p>Your quote follow-up headquarters</p>
-</header>
+<header><div class="logo">NudgeDock.</div><p>Your quote follow-up headquarters</p></header>
 <main>
+<section id="authpanel" class="panel">
+<h2>Sign in to NudgeDock</h2>
+<p class="meta">Create an account or sign in to access your quotes securely.</p>
+<div id="authnotice" class="notice hidden"></div>
+<label>Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+<div class="actions"><button id="signup">Create account</button><button id="signin" class="secondary">Sign in</button></div>
+<p class="meta">If email confirmation is enabled, check your inbox after creating an account.</p>
+</section>
+<section id="app" class="hidden">
+<div id="appnotice" class="notice hidden" role="status" aria-live="polite"></div>
+<div class="topline"><div><strong id="welcome">Your business</strong><div class="meta">Your quotes are securely stored in your NudgeDock account.</div></div><button id="signout" class="secondary">Sign out</button></div>
 <h2>Business overview</h2>
 <div class="stats">
 <div class="stat"><span>Outstanding quotes</span><strong id="count">0</strong><small>Awaiting a decision</small></div>
@@ -55,114 +31,109 @@ footer{text-align:center;padding:30px;color:#8290a0;font-size:12px}
 <div class="stat"><span>Follow-ups due</span><strong id="due">0</strong><small>Due today or overdue</small></div>
 <div class="stat"><span>Won quotes</span><strong id="won">0</strong><small>Marked as successful</small></div>
 </div>
-
-<div class="panel">
-<h2>Add a customer quote</h2>
-<form id="quoteform">
-<label>Customer name</label>
-<input id="customer" placeholder="e.g. James Smith" required>
-<label>Type of work</label>
-<input id="job" placeholder="e.g. Bathroom renovation" required>
-<div class="formgrid">
-<div><label>Quote amount (£)</label><input id="amount" type="number" min="0" step="0.01" placeholder="2500" required></div>
-<div><label>Follow-up date</label><input id="date" type="date" required></div>
-</div>
-<br>
-<button type="submit">+ Save customer quote</button>
-</form>
-</div>
-
-<div class="panel">
-<h2>Your quotes</h2>
-<input id="search" placeholder="Search customers or jobs..." style="margin-bottom:12px">
-<select id="filter">
-<option value="all">All quotes</option>
-<option value="open">Outstanding</option>
-<option value="due">Follow-ups due</option>
-<option value="won">Won</option>
-<option value="followed">Followed up</option>
-</select>
-<div id="quotes"><div class="empty">No quotes yet. Add your first customer above.</div></div>
-</div>
-
-<div class="panel" id="messagebox">
-<h2>Follow-up message</h2>
-<p class="meta">Review and personalise this message before sending it to your customer.</p>
-<textarea id="message"></textarea>
-<div class="actions">
-<button onclick="copyMessage()">Copy message</button>
-<button class="secondary" onclick="closeMessage()">Close</button>
-</div>
-</div>
+<div class="panel"><h2>Add a customer quote</h2><form id="quoteform">
+<label>Customer name</label><input id="customer" maxlength="160" required placeholder="e.g. James Smith">
+<label>Type of work</label><input id="job" maxlength="500" required placeholder="e.g. Bathroom renovation">
+<div class="formgrid"><div><label>Quote amount (£)</label><input id="amount" type="number" min="0" step="0.01" placeholder="2500" required></div><div><label>Follow-up date</label><input id="date" type="date" required></div></div><br><button id="savequote" type="submit">+ Save customer quote</button>
+</form></div>
+<div class="panel"><h2>Your quotes</h2><input id="search" placeholder="Search customers or jobs..." style="margin-bottom:12px"><select id="filter"><option value="all">All quotes</option><option value="open">Outstanding</option><option value="due">Follow-ups due</option><option value="won">Won</option><option value="followed_up">Followed up</option></select><div id="quotes"><div class="empty">Loading quotes…</div></div></div>
+<div class="panel" id="messagebox"><h2>Follow-up message</h2><p class="meta">Review and personalise this message before sending it to your customer.</p><textarea id="message"></textarea><div class="actions"><button id="copymessage">Copy message</button><button id="closemessage" class="secondary">Close</button></div></div>
+</section>
+<div id="busy" class="notice hidden">Connecting to NudgeDock…</div>
 </main>
-<footer>NudgeDock © 2026 · Your business, better organised.<br>Demo version: data is stored on this device only.</footer>
-
+<footer>NudgeDock © 2026 · Your business, better organised.</footer>
 <script>
-const KEY='nudgedock_quotes_v2';
-let quotes=[];
-try{quotes=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(quotes))quotes=[]}catch(e){quotes=[]}
+/* The Supabase publishable key is intended for browser use. Never add a secret/service-role key here. */
+const SUPABASE_URL='https://zlyjtxjacchmctxurvsm.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_a6eDGvsq12vPJmHubb4l6g_OVTikeQn';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
+let quotes=[],businessId=null,activeUserId=null,sessionTask=null;
 const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:2}).format(n);
-const today=()=>new Date().toLocaleDateString('en-CA');
-function save(){localStorage.setItem(KEY,JSON.stringify(quotes));render()}
-function addDays(d){return d?new Date(d+'T00:00:00').toLocaleDateString('en-GB'):'Not set'}
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+function notice(message,isError=false){const target=$('app').classList.contains('hidden')?$('authnotice'):$('appnotice');target.textContent=message;target.classList.remove('hidden');target.classList.toggle('error',isError)}
+function busy(on){$('busy').classList.toggle('hidden',!on);['signup','signin','savequote'].forEach(id=>$(id).disabled=on)}
+function showApp(on){$('app').classList.toggle('hidden',!on);$('authpanel').classList.toggle('hidden',on)}
+async function ensureBusiness(user){
+ // Verify the bearer token with Supabase before any tenant-scoped database request.
+ const {data:verifiedData,error:authError}=await client.auth.getUser();
+ if(authError)throw new Error('Supabase could not verify your sign-in: '+authError.message);
+ if(!verifiedData?.user)throw new Error('No verified Supabase user session was found. Please sign in again.');
+ user=verifiedData.user;
+ const {data:memberships,error}=await client.from('business_members').select('business_id,businesses(id,name)').eq('user_id',user.id).limit(1);
+ if(error)throw error;
+ if(memberships&&memberships.length){businessId=memberships[0].business_id;$('welcome').textContent=memberships[0].businesses?.name||'Your business';return}
+ const name=(user.user_metadata?.business_name||user.email?.split('@')[0]||'My business').slice(0,120);
+ const {data:businessRows,error:createError}=await client.rpc('create_business_for_current_user',{business_name:name});
+ if(createError)throw createError;
+ const business=Array.isArray(businessRows)?businessRows[0]:businessRows;
+ if(!business?.id)throw new Error('Business creation returned no business record.');
+ businessId=business.id;$('welcome').textContent=business.name;
+}
+async function loadQuotes(){
+ const {data,error}=await client.from('quotes').select('id,customer_name,job_description,amount_pence,follow_up_on,status').eq('business_id',businessId).order('follow_up_on',{ascending:true});
+ if(error)throw error;
+ quotes=(data||[]).map(q=>({id:q.id,customer:q.customer_name,job:q.job_description,amount:Number(q.amount_pence)/100,date:q.follow_up_on||'',status:q.status}));
+ render();
+}
+async function startSession(session){
+ if(!session){activeUserId=null;businessId=null;showApp(false);return}
+ if(activeUserId===session.user.id&&businessId)return;
+ if(sessionTask)return sessionTask;
+ activeUserId=session.user.id;
+ sessionTask=(async()=>{busy(true);try{await ensureBusiness(session.user);showApp(true);await loadQuotes()}catch(e){activeUserId=null;showApp(false);notice('Could not load your business data: '+e.message,true)}finally{busy(false);sessionTask=null}})();
+ return sessionTask;
+}
 function render(){
-const open=quotes.filter(q=>q.status==='open'||q.status==='followed');
-$('count').textContent=open.length;
-$('value').textContent=money(open.reduce((s,q)=>s+Number(q.amount),0));
-$('due').textContent=open.filter(q=>q.date<=today()).length;
-$('won').textContent=quotes.filter(q=>q.status==='won').length;
-const term=$('search').value.toLowerCase();
-const filter=$('filter').value;
-let list=quotes.filter(q=>(q.customer+' '+q.job).toLowerCase().includes(term));
-if(filter==='open')list=list.filter(q=>q.status==='open');
-if(filter==='followed')list=list.filter(q=>q.status==='followed');
-if(filter==='won')list=list.filter(q=>q.status==='won');
-if(filter==='due')list=list.filter(q=>(q.status==='open'||q.status==='followed')&&q.date<=today());
-list.sort((a,b)=>a.date.localeCompare(b.date));
-$('quotes').innerHTML=list.length?'': '<div class="empty">No matching quotes found.</div>';
-list.forEach(q=>{
-const overdue=q.date<=today()&&(q.status==='open'||q.status==='followed');
-const status=q.status==='won'?'Won':q.status==='followed'?'Followed up':'Outstanding';
-const div=document.createElement('div');
-div.className='quote';
-const head=document.createElement('div');head.className='quotehead';
-const info=document.createElement('div');
-const name=document.createElement('strong');name.textContent=q.customer;
-const job=document.createElement('div');job.className='meta';job.textContent=q.job;
-const date=document.createElement('div');date.className='meta';date.textContent='Follow-up: '+addDays(q.date);
-info.append(name,job,date);
-const right=document.createElement('div');
-const amt=document.createElement('div');amt.className='amount';amt.textContent=money(Number(q.amount));
-const badge=document.createElement('span');badge.className='pill'+(q.status==='won'?' won':overdue?' overdue':'');badge.textContent=overdue?'Due / overdue':status;
-right.append(amt,badge);head.append(info,right);div.append(head);
-const actions=document.createElement('div');actions.className='actions';
-function action(label,cls,fn){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;actions.append(b)}
-action('Create message','secondary',()=>makeMessage(q));
-if(q.status!=='won')action('Mark followed up','secondary',()=>{q.status='followed';save()});
-if(q.status!=='won')action('Mark won','',()=>{q.status='won';save()});
-action('Delete','danger',()=>{if(confirm('Delete this quote?')){quotes=quotes.filter(x=>x.id!==q.id);save()}});
-div.append(actions);$('quotes').append(div);
-});
+ const open=quotes.filter(q=>q.status==='open'||q.status==='followed_up');
+ $('count').textContent=open.length;$('value').textContent=money(open.reduce((s,q)=>s+q.amount,0));
+ $('due').textContent=quotes.filter(q=>q.status==='open'&&q.date&&q.date<=today()).length;$('won').textContent=quotes.filter(q=>q.status==='won').length;
+ const term=$('search').value.toLowerCase(),filter=$('filter').value;
+ let list=quotes.filter(q=>(q.customer+' '+q.job).toLowerCase().includes(term));
+ if(filter==='open')list=list.filter(q=>q.status==='open');if(filter==='followed_up')list=list.filter(q=>q.status==='followed_up');if(filter==='won')list=list.filter(q=>q.status==='won');if(filter==='due')list=list.filter(q=>q.status==='open'&&q.date<=today());
+ $('quotes').innerHTML='';
+ if(!list.length){$('quotes').innerHTML='<div class="empty">No quotes found. Add your first customer quote above.</div>';return}
+ list.forEach(q=>{
+  const overdue=q.status==='open'&&q.date<=today(),status=q.status==='won'?'Won':q.status==='followed_up'?'Followed up':'Outstanding';
+  const div=document.createElement('div');div.className='quote';const head=document.createElement('div');head.className='quotehead';const info=document.createElement('div');
+  const name=document.createElement('strong');name.textContent=q.customer;const job=document.createElement('div');job.className='meta';job.textContent=q.job;
+  const date=document.createElement('div');date.className='meta';date.textContent='Follow-up: '+(q.date?new Date(q.date+'T00:00:00').toLocaleDateString('en-GB'):'Not set');info.append(name,job,date);
+  const right=document.createElement('div'),amt=document.createElement('div');amt.className='amount';amt.textContent=money(q.amount);const badge=document.createElement('span');badge.className='pill'+(q.status==='won'?' won':overdue?' overdue':'');badge.textContent=overdue?'Due / overdue':status;right.append(amt,badge);head.append(info,right);div.append(head);
+  const actions=document.createElement('div');actions.className='actions';
+  function action(label,cls,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.addEventListener('click',event=>{event.preventDefault();fn(event)});actions.append(b)}
+  action('Create message','secondary',()=>makeMessage(q));
+  if(q.status!=='won')action('Mark followed up','secondary',()=>changeStatus(q,'followed_up'));
+  if(q.status!=='won')action('Mark won','',()=>changeStatus(q,'won'));
+  action('Delete','danger',()=>deleteQuote(q));div.append(actions);$('quotes').append(div);
+ });
 }
-$('quoteform').addEventListener('submit',e=>{
-e.preventDefault();
-quotes.push({id:Date.now(),customer:$('customer').value.trim(),job:$('job').value.trim(),amount:Number($('amount').value),date:$('date').value,status:'open'});
-save();e.target.reset();
-});
-$('search').addEventListener('input',render);
-$('filter').addEventListener('change',render);
-function makeMessage(q){
-$('message').value=`Hi ${q.customer},\n\nI hope you're well. I just wanted to follow up on the quote for ${q.job} (${money(Number(q.amount))}).\n\nHave you had a chance to review it? Please let me know if you have any questions or need any further information.\n\nBest wishes`;
-$('messagebox').style.display='block';
-$('messagebox').scrollIntoView({behavior:'smooth'});
+async function changeStatus(q,status){
+ notice('Saving follow-up…',false);
+ busy(true);
+ try{
+  const {data,error}=await client.from('quotes')
+   .update({status,last_followed_up_at:status==='followed_up'?new Date().toISOString():null})
+   .eq('id',q.id).eq('business_id',businessId)
+   .select('id,status').single();
+  if(error)throw error;
+  if(!data)throw new Error('No quote was updated. Please check that this quote belongs to your signed-in business.');
+  await loadQuotes();
+  notice(status==='followed_up'?'Follow-up recorded successfully.':'Quote marked as won.',false);
+ }catch(e){notice('Could not update quote: '+e.message,true)}
+ finally{busy(false)}
 }
-function closeMessage(){$('messagebox').style.display='none'}
-async function copyMessage(){
-try{await navigator.clipboard.writeText($('message').value);alert('Message copied.')}catch(e){$('message').select();alert('Please copy the selected message.')}
-}
-$('date').value=new Date(Date.now()+7*86400000).toLocaleDateString('en-CA');
-render();
+async function deleteQuote(q){if(!confirm('Delete this quote?'))return;busy(true);try{const {error}=await client.from('quotes').delete().eq('id',q.id).eq('business_id',businessId);if(error)throw error;await loadQuotes()}catch(e){alert('Could not delete quote: '+e.message)}finally{busy(false)}}
+$('signup').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8){notice('Enter a valid email and a password of at least 8 characters.',true);return}busy(true);try{const {data,error}=await client.auth.signUp({email,password});if(error)throw error;if(data.session)await startSession(data.session);else notice('Account created. Check your email for a confirmation link, then return here and sign in.')}catch(e){notice(e.message,true)}finally{busy(false)}};
+$('signin').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||!password){notice('Enter your email and password.',true);return}busy(true);try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await startSession(data.session)}catch(e){notice(e.message,true)}finally{busy(false)}};
+$('signout').onclick=async()=>{await client.auth.signOut();quotes=[];businessId=null;showApp(false)};
+$('quoteform').onsubmit=async e=>{e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<0||amount>90000000000000){alert('Enter a valid quote amount.');return}busy(true);try{const {error}=await client.from('quotes').insert({business_id:businessId,customer_name:$('customer').value.trim(),job_description:$('job').value.trim(),amount_pence:Math.round(amount*100),follow_up_on:$('date').value||null,created_by:(await client.auth.getUser()).data.user.id});if(error)throw error;e.target.reset();$('date').value=today();await loadQuotes()}catch(err){alert('Could not save quote: '+err.message)}finally{busy(false)}};
+$('search').oninput=render;$('filter').onchange=render;
+function makeMessage(q){$('message').value='Hi '+q.customer+',\n\nI hope you’re well. I just wanted to follow up on the quote for '+q.job+' ('+money(q.amount)+').\n\nHave you had a chance to review it? Please let me know if you have any questions or need any further information.\n\nBest wishes';$('messagebox').style.display='block';$('messagebox').scrollIntoView({behavior:'smooth'})}
+$('closemessage').onclick=()=>$('messagebox').style.display='none';
+$('copymessage').onclick=async()=>{try{await navigator.clipboard.writeText($('message').value);alert('Message copied.')}catch(e){$('message').select();alert('Please copy the selected message.')}};
+$('date').value=today();
+client.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>startSession(session),0);else showApp(false)});
+client.auth.getSession().then(({data})=>startSession(data.session));
 </script>
 </body>
 </html>
