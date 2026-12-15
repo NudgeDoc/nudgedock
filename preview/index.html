@@ -110,7 +110,7 @@ function makeMessage(q){$('message').value='Hi '+q.customer+',\n\nI hope you’r
 $('closemessage').onclick=()=>$('messagebox').style.display='none';
 $('copymessage').onclick=async()=>{try{await navigator.clipboard.writeText($('message').value);alert('Message copied.')}catch(e){$('message').select();alert('Please copy the selected message.')}};
 $('date').value=today();
-client.auth.onAuthStateChange((_event,session)=>{if(session)startSession(session);else showApp(false)});
+client.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>startSession(session),0);else showApp(false)});
 client.auth.getSession().then(({data})=>startSession(data.session));
 </script>
 </body>
