@@ -1,6 +1,6 @@
--- NudgeDock Stage 1: secure multi-tenant foundation
--- Apply this migration to a NEW Supabase project after reviewing it.
--- Do not put service-role keys in browser code.
+-- NudgeDock Stage 1: secure multi-tenant foundation.
+-- Review and apply only in a dedicated Supabase project.
+-- Never put a service-role/secret key in browser code.
 
 create extension if not exists pgcrypto;
 
@@ -40,9 +40,7 @@ create index if not exists quotes_business_follow_up_idx on public.quotes (busin
   where status in ('open', 'followed_up');
 
 create or replace function public.set_updated_at()
-returns trigger
-language plpgsql
-set search_path = ''
+returns trigger language plpgsql set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -58,11 +56,40 @@ drop trigger if exists quotes_set_updated_at on public.quotes;
 create trigger quotes_set_updated_at before update on public.quotes
 for each row execute function public.set_updated_at();
 
+-- SECURITY DEFINER helpers avoid recursive RLS checks on business_members.
+create or replace function public.is_business_member(target_business_id uuid)
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.business_members m
+    where m.business_id = target_business_id
+      and m.user_id = (select auth.uid())
+  );
+$$;
+
+create or replace function public.has_business_role(target_business_id uuid, allowed_roles text[])
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.business_members m
+    where m.business_id = target_business_id
+      and m.user_id = (select auth.uid())
+      and m.role = any(allowed_roles)
+  );
+$$;
+
+revoke all on function public.is_business_member(uuid) from public;
+revoke all on function public.has_business_role(uuid, text[]) from public;
+grant execute on function public.is_business_member(uuid) to authenticated;
+grant execute on function public.has_business_role(uuid, text[]) to authenticated;
+
 -- Create the creator's owner membership atomically with each business.
 create or replace function public.add_business_creator_as_owner()
-returns trigger
-language plpgsql
-security definer
+returns trigger language plpgsql security definer
 set search_path = ''
 as $$
 begin
@@ -81,28 +108,15 @@ alter table public.businesses enable row level security;
 alter table public.business_members enable row level security;
 alter table public.quotes enable row level security;
 
--- Membership rows are visible only to the member themselves and fellow
--- members of the same business. Users cannot grant themselves membership.
 drop policy if exists "members can view same business memberships" on public.business_members;
 create policy "members can view same business memberships"
 on public.business_members for select to authenticated
-using (
-  exists (
-    select 1 from public.business_members mine
-    where mine.business_id = business_members.business_id
-      and mine.user_id = (select auth.uid())
-  )
-);
+using (public.is_business_member(business_id));
 
 drop policy if exists "members can view their businesses" on public.businesses;
 create policy "members can view their businesses"
 on public.businesses for select to authenticated
-using (
-  exists (
-    select 1 from public.business_members m
-    where m.business_id = businesses.id and m.user_id = (select auth.uid())
-  )
-);
+using (public.is_business_member(id));
 
 drop policy if exists "authenticated users can create a business for themselves" on public.businesses;
 create policy "authenticated users can create a business for themselves"
@@ -112,70 +126,32 @@ with check (created_by = (select auth.uid()));
 drop policy if exists "owners and admins can update their business" on public.businesses;
 create policy "owners and admins can update their business"
 on public.businesses for update to authenticated
-using (
-  exists (
-    select 1 from public.business_members m
-    where m.business_id = businesses.id
-      and m.user_id = (select auth.uid())
-      and m.role in ('owner', 'admin')
-  )
-)
-with check (
-  exists (
-    select 1 from public.business_members m
-    where m.business_id = businesses.id
-      and m.user_id = (select auth.uid())
-      and m.role in ('owner', 'admin')
-  )
-);
+using (public.has_business_role(id, array['owner', 'admin']))
+with check (public.has_business_role(id, array['owner', 'admin']));
 
 drop policy if exists "business members can view quotes" on public.quotes;
 create policy "business members can view quotes"
 on public.quotes for select to authenticated
-using (
-  exists (
-    select 1 from public.business_members m
-    where m.business_id = quotes.business_id and m.user_id = (select auth.uid())
-  )
-);
+using (public.is_business_member(business_id));
 
 drop policy if exists "business members can add quotes" on public.quotes;
 create policy "business members can add quotes"
 on public.quotes for insert to authenticated
 with check (
   created_by = (select auth.uid())
-  and exists (
-    select 1 from public.business_members m
-    where m.business_id = quotes.business_id and m.user_id = (select auth.uid())
-  )
+  and public.is_business_member(business_id)
 );
 
 drop policy if exists "business members can update quotes" on public.quotes;
 create policy "business members can update quotes"
 on public.quotes for update to authenticated
-using (
-  exists (
-    select 1 from public.business_members m
-    where m.business_id = quotes.business_id and m.user_id = (select auth.uid())
-  )
-)
-with check (
-  exists (
-    select 1 from public.business_members m
-    where m.business_id = quotes.business_id and m.user_id = (select auth.uid())
-  )
-);
+using (public.is_business_member(business_id))
+with check (public.is_business_member(business_id));
 
 drop policy if exists "business owners and admins can delete quotes" on public.quotes;
 create policy "business owners and admins can delete quotes"
 on public.quotes for delete to authenticated
-using (
-  exists (
-    select 1 from public.business_members m
-    where m.business_id = quotes.business_id
-      and m.user_id = (select auth.uid())
-      and m.role in ('owner', 'admin')
-  )
-);
+using (public.has_business_role(business_id, array['owner', 'admin']));
 
--- No public/anon policies are created. Keep service-role credentials server-side.
+-- No anon/public policies are created. Test with two unrelated accounts
+-- before any real customer information is entered.
