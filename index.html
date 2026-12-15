@@ -47,7 +47,7 @@ const SUPABASE_URL='https://zlyjtxjacchmctxurvsm.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_a6eDGvsq12vPJmHubb4l6g_OVTikeQn';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
-let quotes=[],businessId=null;
+let quotes=[],businessId=null,activeUserId=null,sessionTask=null;
 const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:2}).format(n);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 function notice(message,isError=false){$('authnotice').textContent=message;$('authnotice').classList.remove('hidden');$('authnotice').classList.toggle('error',isError)}
@@ -69,11 +69,12 @@ async function loadQuotes(){
  render();
 }
 async function startSession(session){
- if(!session){showApp(false);return}
- busy(true);
- try{await ensureBusiness(session.user);showApp(true);await loadQuotes()}
- catch(e){showApp(false);notice('Could not load your business data: '+e.message,true)}
- finally{busy(false)}
+ if(!session){activeUserId=null;businessId=null;showApp(false);return}
+ if(activeUserId===session.user.id&&businessId)return;
+ if(sessionTask)return sessionTask;
+ activeUserId=session.user.id;
+ sessionTask=(async()=>{busy(true);try{await ensureBusiness(session.user);showApp(true);await loadQuotes()}catch(e){activeUserId=null;showApp(false);notice('Could not load your business data: '+e.message,true)}finally{busy(false);sessionTask=null}})();
+ return sessionTask;
 }
 function render(){
  const open=quotes.filter(q=>q.status==='open'||q.status==='followed');
