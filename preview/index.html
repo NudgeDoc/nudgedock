@@ -74,6 +74,9 @@ async function loadQuotes(){
  const {data,error}=await client.from('quotes').select('id,customer_name,job_description,amount_pence,follow_up_on,status').eq('business_id',businessId).order('follow_up_on',{ascending:true});
  if(error)throw error;
  quotes=(data||[]).map(q=>({id:q.id,customer:q.customer_name,job:q.job_description,amount:Number(q.amount_pence)/100,date:q.follow_up_on||'',status:q.status}));
+ const {data:expenseRows,error:expenseError}=await client.from('quote_expenses').select('id,quote_id,category,description,amount_pence').eq('business_id',businessId).order('created_at',{ascending:true});
+ if(expenseError)throw expenseError;
+ expenses=(expenseRows||[]).map(x=>({...x,amount:Number(x.amount_pence)/100}));
  render();
 }
 async function startSession(session){
@@ -161,7 +164,8 @@ async function deleteExpense(expense){
  try{const {error}=await client.from('quote_expenses').delete().eq('id',expense.id).eq('business_id',businessId);if(error)throw error;await loadQuotes();notice('Job cost deleted.',false)}
  catch(e){notice('Could not delete job cost: '+e.message,true)}
 }
-\nasync function changeStatus(q,status){
+
+async function changeStatus(q,status){
  notice('Saving follow-up…',false);
  busy(true);
  try{
