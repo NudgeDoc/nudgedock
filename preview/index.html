@@ -37,8 +37,7 @@
 <div class="formgrid"><div><label>Quote amount (£)</label><input id="amount" type="number" min="0" step="0.01" placeholder="2500" required></div><div><label>Follow-up date</label><input id="date" type="date" required></div></div><br><button id="savequote" type="submit">+ Save customer quote</button>
 </form></div>
 <div class="panel"><h2>Your quotes</h2><input id="search" placeholder="Search customers or jobs..." style="margin-bottom:12px"><select id="filter"><option value="all">All quotes</option><option value="open">Outstanding</option><option value="due">Follow-ups due</option><option value="won">Won</option><option value="followed_up">Followed up</option></select><div id="quotes"><div class="empty">Loading quotes…</div></div></div>
-<div class="panel" id="wonpanel"><h2>Won work &amp; profit</h2><p class="meta">Track what each successful job costs and see the estimated profit.</p><div class="profitgrid"><div class="profitstat"><span>Total won work</span><strong id="wonvalue">£0.00</strong></div><div class="profitstat"><span>Total recorded costs</span><strong id="costvalue">£0.00</strong></div><div class="profitstat"><span>Estimated profit</span><strong id="profitvalue">£0.00</strong></div></div><div id="wonjobs"><div class="empty">Won jobs will appear here.</div></div></div>\n<div class="panel" id="securitytest"><h2>Temporary security check</h2><p class="meta">Read-only check using this signed-in account. Only counts are displayed.</p><button id="runsecuritycheck" class="secondary" type="button">Run data isolation check</button><div id="securityresult" class="meta" style="margin-top:12px" aria-live="polite"></div></div>
-<div class="panel" id="messagebox"><h2>Follow-up message</h2><p class="meta">Review and personalise this message before sending it to your customer.</p><textarea id="message"></textarea><div class="actions"><button id="copymessage">Copy message</button><button id="closemessage" class="secondary">Close</button></div></div>
+<div class="panel" id="wonpanel"><h2>Won work &amp; profit</h2><p class="meta">Track what each successful job costs and see the estimated profit.</p><div class="profitgrid"><div class="profitstat"><span>Total won work</span><strong id="wonvalue">£0.00</strong></div><div class="profitstat"><span>Total recorded costs</span><strong id="costvalue">£0.00</strong></div><div class="profitstat"><span>Estimated profit</span><strong id="profitvalue">£0.00</strong></div></div><div id="wonjobs"><div class="empty">Won jobs will appear here.</div></div></div>\n<div class="panel" id="messagebox"><h2>Follow-up message</h2><p class="meta">Review and personalise this message before sending it to your customer.</p><textarea id="message"></textarea><div class="actions"><button id="copymessage">Copy message</button><button id="closemessage" class="secondary">Close</button></div></div>
 </section>
 <div id="busy" class="notice hidden">Connecting to NudgeDock…</div>
 </main>
@@ -195,25 +194,7 @@ function makeMessage(q){$('message').value='Hi '+q.customer+',\n\nI hope you’r
 $('closemessage').onclick=()=>$('messagebox').style.display='none';
 $('copymessage').onclick=async()=>{try{await navigator.clipboard.writeText($('message').value);alert('Message copied.')}catch(e){$('message').select();alert('Please copy the selected message.')}};
 $('date').value=today();
-async function runIsolationCheck(){
- const out=$('securityresult'),btn=$('runsecuritycheck');
- btn.disabled=true;out.textContent='Checking access…';
- try{
-  const [b,q,e]=await Promise.all([
-   client.from('businesses').select('id'),
-   client.from('quotes').select('id,business_id'),
-   client.from('quote_expenses').select('id,business_id')
-  ]);
-  const err=b.error||q.error||e.error;if(err)throw err;
-  const businessIds=new Set((b.data||[]).map(x=>x.id));
-  const quoteBusinessIds=new Set((q.data||[]).map(x=>x.business_id));
-  const expenseBusinessIds=new Set((e.data||[]).map(x=>x.business_id));
-  const allIds=new Set([...businessIds,...quoteBusinessIds,...expenseBusinessIds]);
-  out.textContent='Visible businesses: '+(b.data||[]).length+' · Quotes: '+(q.data||[]).length+' · Job costs: '+(e.data||[]).length+' · Distinct business IDs: '+allIds.size+'. This is the data Supabase returned to this signed-in account under its RLS policies.';
- }catch(err){out.textContent='Check failed: '+err.message}
- finally{btn.disabled=false}
-}
-$('runsecuritycheck').onclick=runIsolationCheck;
+
 client.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>startSession(session),0);else showApp(false)});
 client.auth.getSession().then(({data})=>startSession(data.session));
 </script>
