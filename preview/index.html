@@ -6,7 +6,7 @@
 <title>NudgeDock | Quote Manager</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172438;font-family:Arial,sans-serif}header{background:#101d32;color:white;padding:22px 18px}.logo{font-size:25px;font-weight:800;color:#54d9c1}header p{margin:5px 0 0;color:#bdcbdc;font-size:13px}main{max-width:850px;margin:auto;padding:20px 15px}h2{font-size:21px;margin:10px 0 16px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.stat,.panel{background:white;padding:17px;border-radius:13px;border:1px solid #e3e9f0}.stat span{font-size:12px;color:#718096}.stat strong{display:block;font-size:25px;margin-top:7px}.stat small{color:#718096}.panel{margin-top:17px}button{border:0;border-radius:8px;padding:12px 15px;background:#167e70;color:white;font-weight:bold;font-size:14px;cursor:pointer}button.secondary{background:#e8f1f2;color:#176c62}button.danger{background:#fff0ef;color:#ad3939}button:disabled{opacity:.55;cursor:wait}input,select,textarea{width:100%;padding:12px;border:1px solid #d7e0e9;border-radius:8px;font-size:15px;background:white;color:#172438}label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quote{border:1px solid #e1e8ef;padding:14px;border-radius:11px;margin-top:11px;background:#fff}.quotehead{display:flex;justify-content:space-between;gap:10px}.quote strong{font-size:16px}.meta{font-size:12px;color:#718096;margin-top:5px}.amount{font-weight:bold;color:#176c62}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#e8f1f2;color:#176c62;white-space:nowrap;height:max-content}.pill.overdue{background:#fff0ef;color:#b63b36}.pill.won{background:#e5f5e9;color:#247b42}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions button{padding:9px 11px;font-size:12px}.empty{text-align:center;color:#7b8999;padding:25px 5px}#messagebox{display:none;margin-top:14px}textarea{min-height:130px;line-height:1.5}footer{text-align:center;padding:30px;color:#8290a0;font-size:12px}.notice{padding:12px;border-radius:9px;background:#fff8df;color:#705719;margin:12px 0;font-size:13px}.error{color:#a83232}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}.topline button{white-space:nowrap}@media(max-width:420px){.formgrid{grid-template-columns:1fr}.quotehead{flex-wrap:wrap}.topline{align-items:flex-start;flex-direction:column}}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172438;font-family:Arial,sans-serif}header{background:#101d32;color:white;padding:22px 18px}.logo{font-size:25px;font-weight:800;color:#54d9c1}header p{margin:5px 0 0;color:#bdcbdc;font-size:13px}main{max-width:850px;margin:auto;padding:20px 15px}h2{font-size:21px;margin:10px 0 16px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.stat,.panel{background:white;padding:17px;border-radius:13px;border:1px solid #e3e9f0}.stat span{font-size:12px;color:#718096}.stat strong{display:block;font-size:25px;margin-top:7px}.stat small{color:#718096}.panel{margin-top:17px}button{border:0;border-radius:8px;padding:12px 15px;background:#167e70;color:white;font-weight:bold;font-size:14px;cursor:pointer}button.secondary{background:#e8f1f2;color:#176c62}button.danger{background:#fff0ef;color:#ad3939}button:disabled{opacity:.55;cursor:wait}input,select,textarea{width:100%;padding:12px;border:1px solid #d7e0e9;border-radius:8px;font-size:15px;background:white;color:#172438}label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quote{border:1px solid #e1e8ef;padding:14px;border-radius:11px;margin-top:11px;background:#fff}.quotehead{display:flex;justify-content:space-between;gap:10px}.quote strong{font-size:16px}.meta{font-size:12px;color:#718096;margin-top:5px}.amount{font-weight:bold;color:#176c62}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#e8f1f2;color:#176c62;white-space:nowrap;height:max-content}.pill.overdue{background:#fff0ef;color:#b63b36}.pill.won{background:#e5f5e9;color:#247b42}.profitgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.profitstat{background:#f3f7f8;border-radius:9px;padding:12px}.profitstat span{display:block;color:#718096;font-size:11px}.profitstat strong{display:block;margin-top:5px;font-size:17px}.expenseform{border-top:1px solid #e5ebf1;margin-top:12px;padding-top:10px}.expenseform .formgrid{grid-template-columns:1fr 1fr}.expense-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #edf1f5;font-size:12px}.profit{color:#247b42;font-weight:bold}.loss{color:#b63b36;font-weight:bold}@media(max-width:420px){.profitgrid{grid-template-columns:1fr 1fr}.expenseform .formgrid{grid-template-columns:1fr}}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions button{padding:9px 11px;font-size:12px}.empty{text-align:center;color:#7b8999;padding:25px 5px}#messagebox{display:none;margin-top:14px}textarea{min-height:130px;line-height:1.5}footer{text-align:center;padding:30px;color:#8290a0;font-size:12px}.notice{padding:12px;border-radius:9px;background:#fff8df;color:#705719;margin:12px 0;font-size:13px}.error{color:#a83232}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}.topline button{white-space:nowrap}@media(max-width:420px){.formgrid{grid-template-columns:1fr}.quotehead{flex-wrap:wrap}.topline{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -37,7 +37,7 @@
 <div class="formgrid"><div><label>Quote amount (£)</label><input id="amount" type="number" min="0" step="0.01" placeholder="2500" required></div><div><label>Follow-up date</label><input id="date" type="date" required></div></div><br><button id="savequote" type="submit">+ Save customer quote</button>
 </form></div>
 <div class="panel"><h2>Your quotes</h2><input id="search" placeholder="Search customers or jobs..." style="margin-bottom:12px"><select id="filter"><option value="all">All quotes</option><option value="open">Outstanding</option><option value="due">Follow-ups due</option><option value="won">Won</option><option value="followed_up">Followed up</option></select><div id="quotes"><div class="empty">Loading quotes…</div></div></div>
-<div class="panel" id="messagebox"><h2>Follow-up message</h2><p class="meta">Review and personalise this message before sending it to your customer.</p><textarea id="message"></textarea><div class="actions"><button id="copymessage">Copy message</button><button id="closemessage" class="secondary">Close</button></div></div>
+<div class="panel" id="wonpanel"><h2>Won work &amp; profit</h2><p class="meta">Track what each successful job costs and see the estimated profit.</p><div class="profitgrid"><div class="profitstat"><span>Total won work</span><strong id="wonvalue">£0.00</strong></div><div class="profitstat"><span>Total recorded costs</span><strong id="costvalue">£0.00</strong></div><div class="profitstat"><span>Estimated profit</span><strong id="profitvalue">£0.00</strong></div></div><div id="wonjobs"><div class="empty">Won jobs will appear here.</div></div></div>\n<div class="panel" id="messagebox"><h2>Follow-up message</h2><p class="meta">Review and personalise this message before sending it to your customer.</p><textarea id="message"></textarea><div class="actions"><button id="copymessage">Copy message</button><button id="closemessage" class="secondary">Close</button></div></div>
 </section>
 <div id="busy" class="notice hidden">Connecting to NudgeDock…</div>
 </main>
@@ -48,7 +48,7 @@ const SUPABASE_URL='https://zlyjtxjacchmctxurvsm.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_a6eDGvsq12vPJmHubb4l6g_OVTikeQn';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
-let quotes=[],businessId=null,activeUserId=null,sessionTask=null;
+let quotes=[],expenses=[],businessId=null,activeUserId=null,sessionTask=null;
 const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:2}).format(n);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 function notice(message,isError=false){const target=$('app').classList.contains('hidden')?$('authnotice'):$('appnotice');target.textContent=message;target.classList.remove('hidden');target.classList.toggle('error',isError)}
@@ -91,7 +91,7 @@ function render(){
  const term=$('search').value.toLowerCase(),filter=$('filter').value;
  let list=quotes.filter(q=>(q.customer+' '+q.job).toLowerCase().includes(term));
  if(filter==='open')list=list.filter(q=>q.status==='open');if(filter==='followed_up')list=list.filter(q=>q.status==='followed_up');if(filter==='won')list=list.filter(q=>q.status==='won');if(filter==='due')list=list.filter(q=>q.status==='open'&&q.date<=today());
- $('quotes').innerHTML='';
+ renderWon();\n $('quotes').innerHTML='';
  if(!list.length){$('quotes').innerHTML='<div class="empty">No quotes found. Add your first customer quote above.</div>';return}
  list.forEach(q=>{
   const overdue=q.status==='open'&&q.date<=today(),status=q.status==='won'?'Won':q.status==='followed_up'?'Followed up':'Outstanding';
@@ -107,7 +107,61 @@ function render(){
   action('Delete','danger',()=>deleteQuote(q));div.append(actions);$('quotes').append(div);
  });
 }
-async function changeStatus(q,status){
+
+function renderWon(){
+ const wonJobs=quotes.filter(q=>q.status==='won');
+ const totalWon=wonJobs.reduce((s,q)=>s+q.amount,0);
+ const totalCosts=expenses.reduce((s,e)=>s+e.amount,0);
+ $('wonvalue').textContent=money(totalWon);$('costvalue').textContent=money(totalCosts);
+ const profit=totalWon-totalCosts;$('profitvalue').textContent=money(profit);
+ $('profitvalue').className=profit<0?'loss':'profit';
+ const root=$('wonjobs');root.innerHTML='';
+ if(!wonJobs.length){root.innerHTML='<div class="empty">No won jobs yet. Mark a quote as won and it will appear here.</div>';return}
+ wonJobs.forEach(q=>{
+  const card=document.createElement('div');card.className='quote';
+  const head=document.createElement('div');head.className='quotehead';
+  const left=document.createElement('div'),name=document.createElement('strong');name.textContent=q.customer;
+  const job=document.createElement('div');job.className='meta';job.textContent=q.job;left.append(name,job);
+  const value=document.createElement('div');value.className='amount';value.textContent=money(q.amount);head.append(left,value);card.append(head);
+  const jobExpenses=expenses.filter(e=>e.quote_id===q.id);
+  const costs=jobExpenses.reduce((s,e)=>s+e.amount,0),jobProfit=q.amount-costs;
+  const summary=document.createElement('div');summary.className='meta';summary.style.marginTop='9px';
+  summary.textContent='Costs: '+money(costs)+' · Estimated profit: '+money(jobProfit);
+  summary.className='meta '+(jobProfit<0?'loss':'profit');card.append(summary);
+  if(jobExpenses.length){
+   const list=document.createElement('div');list.style.marginTop='8px';
+   jobExpenses.forEach(e=>{
+    const row=document.createElement('div');row.className='expense-row';
+    const desc=document.createElement('span');desc.textContent=e.category.charAt(0).toUpperCase()+e.category.slice(1)+(e.description?' · '+e.description:'');
+    const right=document.createElement('span');right.textContent=money(e.amount);
+    const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='×';del.style.padding='3px 8px';del.setAttribute('aria-label','Delete expense');
+    del.onclick=()=>deleteExpense(e);row.append(desc,right,del);list.append(row);
+   });card.append(list);
+  }else{const none=document.createElement('div');none.className='meta';none.textContent='No costs recorded for this job yet.';card.append(none)}
+  const form=document.createElement('form');form.className='expenseform';
+  const grid=document.createElement('div');grid.className='formgrid';
+  const category=document.createElement('select');
+  [['materials','Materials'],['wages','Wages'],['fuel','Fuel'],['other','Other']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;category.append(o)});
+  const amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.step='0.01';amount.placeholder='Cost (£)';amount.required=true;
+  const desc=document.createElement('input');desc.maxLength=240;desc.placeholder='Description (optional)';
+  const save=document.createElement('button');save.type='submit';save.textContent='Add cost';
+  grid.append(category,amount);form.append(grid,desc,save);
+  form.onsubmit=async ev=>{ev.preventDefault();const val=Number(amount.value);if(!Number.isFinite(val)||val<=0){notice('Enter a cost greater than £0.00.',true);return}
+   save.disabled=true;
+   try{const {data:userData,error:userError}=await client.auth.getUser();if(userError||!userData.user)throw userError||new Error('Please sign in again.');
+    const {error}=await client.from('quote_expenses').insert({quote_id:q.id,business_id:businessId,category:category.value,description:desc.value.trim(),amount_pence:Math.round(val*100),created_by:userData.user.id});
+    if(error)throw error;await loadQuotes();notice('Job cost saved.',false);
+   }catch(err){notice('Could not save job cost: '+err.message,true)}finally{save.disabled=false}
+  };
+  card.append(form);root.append(card);
+ });
+}
+async function deleteExpense(expense){
+ if(!confirm('Delete this job cost?'))return;
+ try{const {error}=await client.from('quote_expenses').delete().eq('id',expense.id).eq('business_id',businessId);if(error)throw error;await loadQuotes();notice('Job cost deleted.',false)}
+ catch(e){notice('Could not delete job cost: '+e.message,true)}
+}
+\nasync function changeStatus(q,status){
  notice('Saving follow-up…',false);
  busy(true);
  try{
