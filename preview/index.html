@@ -100,7 +100,7 @@ function render(){
   const date=document.createElement('div');date.className='meta';date.textContent='Follow-up: '+(q.date?new Date(q.date+'T00:00:00').toLocaleDateString('en-GB'):'Not set');info.append(name,job,date);
   const right=document.createElement('div'),amt=document.createElement('div');amt.className='amount';amt.textContent=money(q.amount);const badge=document.createElement('span');badge.className='pill'+(q.status==='won'?' won':overdue?' overdue':'');badge.textContent=overdue?'Due / overdue':status;right.append(amt,badge);head.append(info,right);div.append(head);
   const actions=document.createElement('div');actions.className='actions';
-  function action(label,cls,fn){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;actions.append(b)}
+  function action(label,cls,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.addEventListener('click',event=>{event.preventDefault();fn(event)});actions.append(b)}
   action('Create message','secondary',()=>makeMessage(q));
   if(q.status!=='won')action('Mark followed up','secondary',()=>changeStatus(q,'followed_up'));
   if(q.status!=='won')action('Mark won','',()=>changeStatus(q,'won'));
@@ -108,6 +108,7 @@ function render(){
  });
 }
 async function changeStatus(q,status){
+ notice('Saving follow-up…',false);
  busy(true);
  try{
   const {data,error}=await client.from('quotes')
