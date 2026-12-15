@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NudgeDock | Every quote deserves a follow-up</title>
+<meta name="description" content="NudgeDock helps tradespeople organise outstanding quotes and create better customer follow-ups.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1424;color:#fff;font-family:Arial,sans-serif;line-height:1.6}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #26344a}
+.logo{font-size:25px;font-weight:800;color:#58dbc5}
+nav a{color:#d4deeb;text-decoration:none;margin-left:18px;font-size:14px}
+.hero{text-align:center;padding:85px 20px 65px;background:radial-gradient(ellipse at top,#183c4b,#0c1424 70%)}
+.tag{color:#58dbc5;font-weight:bold;font-size:13px;letter-spacing:2px}
+h1{font-size:clamp(38px,8vw,64px);line-height:1.1;margin:22px auto;max-width:800px}
+.hero p{color:#b8c5d7;font-size:18px;max-width:580px;margin:20px auto 30px}
+.btn{display:inline-block;background:#58dbc5;color:#0c1424;padding:14px 25px;border-radius:9px;text-decoration:none;font-weight:bold;border:0;cursor:pointer}
+section{padding:55px 7%;max-width:1050px;margin:auto}
+h2{font-size:30px}
+.muted{color:#aab8ca}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:17px}
+.card{background:#162238;border:1px solid #2b3c54;padding:23px;border-radius:13px}
+.card h3{color:#58dbc5}
+.demo{background:#162238;border:1px solid #35445b;padding:25px;border-radius:15px;max-width:650px;margin:auto}
+label{display:block;margin:15px 0 6px;color:#dce6f3}
+input,select,textarea{width:100%;padding:13px;border-radius:8px;border:1px solid #45566d;background:#0c1424;color:white;font-size:16px}
+textarea{min-height:120px}
+#result{display:none;margin-top:20px;background:#0c1424;padding:18px;border-radius:9px;white-space:pre-wrap}
+footer{text-align:center;padding:35px;color:#92a2b8;border-top:1px solid #26344a}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">NudgeDock.</div>
+<nav><a href="#features">Features</a><a href="#demo">Try it</a></nav>
+</header>
+
+<div class="hero">
+<div class="tag">SMARTER QUOTE MANAGEMENT</div>
+<h1>Every quote deserves a follow-up.</h1>
+<p>Stop losing track of potential customers. NudgeDock helps tradespeople organise outstanding quotes and create professional follow-up messages.</p>
+<a class="btn" href="#demo">Try our free demo →</a>
+</div>
+
+<section id="features">
+<h2>Less chasing. More winning.</h2>
+<p class="muted">A simpler way to stay on top of your customer quotes.</p>
+<div class="cards">
+<div class="card"><h3>01. Organise</h3><p>Keep outstanding quotes and customer follow-ups in one place.</p></div>
+<div class="card"><h3>02. Follow up</h3><p>Create polite, personalised messages for potential customers.</p></div>
+<div class="card"><h3>03. Stay on track</h3><p>Know which quotes need attention and when to follow up.</p></div>
+</div>
+</section>
+
+<section id="demo">
+<div class="demo">
+<h2>Try the message generator</h2>
+<p class="muted">Enter example details and create a follow-up message. This demonstration uses local templates, not a live AI service.</p>
+<label>Customer name</label>
+<input id="name" placeholder="e.g. James">
+<label>Type of work</label>
+<input id="job" placeholder="e.g. Bathroom renovation">
+<label>Quote amount (£)</label>
+<input id="amount" type="number" placeholder="e.g. 2500">
+<label>Message style</label>
+<select id="style">
+<option value="friendly">Friendly</option>
+<option value="professional">Professional</option>
+</select>
+<br><br>
+<button class="btn" onclick="generate()">Generate follow-up</button>
+<div id="result">
+<p id="message"></p>
+<button class="btn" onclick="copyMessage()">Copy message</button>
+</div>
+</div>
+</section>
+
+<section style="text-align:center">
+<h2>Never let a good quote go cold.</h2>
+<p class="muted">NudgeDock. Your next customer might just need a nudge.</p>
+<a class="btn" href="#demo">Try the demo</a>
+</section>
+
+<footer>© 2026 NudgeDock. All rights reserved.<br>Independent product demonstration. Not yet accepting subscriptions.</footer>
+
+<script>
+function generate(){
+const n=document.getElementById('name').value.trim()||'there';
+const j=document.getElementById('job').value.trim()||'your project';
+const a=document.getElementById('amount').value;
+const s=document.getElementById('style').value;
+let msg;
+if(s==='friendly'){
+msg=`Hi ${n},\n\nI hope you're well! I just wanted to follow up on the quote for ${j}${a?' (£'+a+')':''}.\n\nHave you had a chance to look it over? Please let me know if you have any questions. Happy to help!\n\nBest wishes`;
+}else{
+msg=`Hello ${n},\n\nI'm following up regarding the quotation for ${j}${a?' (£'+a+')':''}.\n\nPlease let me know if you have reviewed the quotation or require any further information.\n\nKind regards`;
+}
+document.getElementById('message').textContent=msg;
+document.getElementById('result').style.display='block';
+}
+function copyMessage(){
+const t=document.getElementById('message').textContent;
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert('Message copied!'))}
+else{alert(t)}
+}
+</script>
+</body>
+</html>
