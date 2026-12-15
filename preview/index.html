@@ -22,6 +22,7 @@
 <p class="meta">If email confirmation is enabled, check your inbox after creating an account.</p>
 </section>
 <section id="app" class="hidden">
+<div id="appnotice" class="notice hidden" role="status" aria-live="polite"></div>
 <div class="topline"><div><strong id="welcome">Your business</strong><div class="meta">Your quotes are securely stored in your NudgeDock account.</div></div><button id="signout" class="secondary">Sign out</button></div>
 <h2>Business overview</h2>
 <div class="stats">
@@ -50,7 +51,7 @@ const $=id=>document.getElementById(id);
 let quotes=[],businessId=null,activeUserId=null,sessionTask=null;
 const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:2}).format(n);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-function notice(message,isError=false){$('authnotice').textContent=message;$('authnotice').classList.remove('hidden');$('authnotice').classList.toggle('error',isError)}
+function notice(message,isError=false){const target=$('app').classList.contains('hidden')?$('authnotice'):$('appnotice');target.textContent=message;target.classList.remove('hidden');target.classList.toggle('error',isError)}
 function busy(on){$('busy').classList.toggle('hidden',!on);['signup','signin','savequote'].forEach(id=>$(id).disabled=on)}
 function showApp(on){$('app').classList.toggle('hidden',!on);$('authpanel').classList.toggle('hidden',on)}
 async function ensureBusiness(user){
